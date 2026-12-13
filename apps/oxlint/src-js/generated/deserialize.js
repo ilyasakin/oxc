@@ -228,11 +228,18 @@ const deserializeWith = (
     }
   },
   deserializeIdentifierName = (pos) => {
-    let node$0, start, end;
+    let node$0,
+      start,
+      end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("Identifier")),
       (node$0.decorators = []),
-      (node$0.name = deserializeStr(pos + 16)),
+      (node$0.name =
+        nameStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+          : deserializeStrSlow(nameStrPos, nameStrLen)),
       (node$0.optional = false),
       (node$0.typeAnnotation = null),
       (node$0.start = start = int32[pos >> 2]),
@@ -243,11 +250,18 @@ const deserializeWith = (
     );
   },
   deserializeIdentifierReference = (pos) => {
-    let node$0, start, end;
+    let node$0,
+      start,
+      end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("Identifier")),
       (node$0.decorators = []),
-      (node$0.name = deserializeStr(pos + 16)),
+      (node$0.name =
+        nameStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+          : deserializeStrSlow(nameStrPos, nameStrLen)),
       (node$0.optional = false),
       (node$0.typeAnnotation = null),
       (node$0.start = start = int32[pos >> 2]),
@@ -258,11 +272,18 @@ const deserializeWith = (
     );
   },
   deserializeBindingIdentifier = (pos) => {
-    let node$0, start, end;
+    let node$0,
+      start,
+      end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("Identifier")),
       (node$0.decorators = []),
-      (node$0.name = deserializeStr(pos + 16)),
+      (node$0.name =
+        nameStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+          : deserializeStrSlow(nameStrPos, nameStrLen)),
       (node$0.optional = false),
       (node$0.typeAnnotation = null),
       (node$0.start = start = int32[pos >> 2]),
@@ -273,11 +294,18 @@ const deserializeWith = (
     );
   },
   deserializeLabelIdentifier = (pos) => {
-    let node$0, start, end;
+    let node$0,
+      start,
+      end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("Identifier")),
       (node$0.decorators = []),
-      (node$0.name = deserializeStr(pos + 16)),
+      (node$0.name =
+        nameStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+          : deserializeStrSlow(nameStrPos, nameStrLen)),
       (node$0.optional = false),
       (node$0.typeAnnotation = null),
       (node$0.start = start = int32[pos >> 2]),
@@ -670,10 +698,17 @@ const deserializeWith = (
       node$0
     );
   },
-  deserializeTemplateElementValue = (pos) => ({
-    raw: deserializeStr(pos),
-    cooked: deserializeOptionJSStr(pos + 16),
-  }),
+  deserializeTemplateElementValue = (pos) => {
+    let rawStrPos = int32[pos >> 2],
+      rawStrLen = int32[(pos >> 2) + 2];
+    return {
+      raw:
+        rawStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(rawStrPos - sourceStartPos, rawStrLen)
+          : deserializeStrSlow(rawStrPos, rawStrLen),
+      cooked: deserializeOptionJSStr(pos + 16),
+    };
+  },
   deserializeComputedMemberExpression = (pos) => {
     let node$0,
       start,
@@ -1588,11 +1623,16 @@ const deserializeWith = (
     let node$0,
       start,
       end,
+      directiveStrPos = int32[(pos >> 2) + 16],
+      directiveStrLen = int32[(pos >> 2) + 18],
       previousParent = parent,
       node = (parent =
         ((node$0 = new AstNode("ExpressionStatement")),
         (node$0.expression = null),
-        (node$0.directive = deserializeStr(pos + 64)),
+        (node$0.directive =
+          directiveStrPos >= lastNonAsciiCharEndPos
+            ? sourceTextLatin.substr(directiveStrPos - sourceStartPos, directiveStrLen)
+            : deserializeStrSlow(directiveStrPos, directiveStrLen)),
         (node$0.start = start = int32[pos >> 2]),
         (node$0.end = end = int32[(pos >> 2) + 1]),
         (node$0.range = [start, end]),
@@ -2897,10 +2937,17 @@ const deserializeWith = (
     }
   },
   deserializePrivateIdentifier = (pos) => {
-    let node$0, start, end;
+    let node$0,
+      start,
+      end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("PrivateIdentifier")),
-      (node$0.name = deserializeStr(pos + 16)),
+      (node$0.name =
+        nameStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+          : deserializeStrSlow(nameStrPos, nameStrLen)),
       (node$0.start = start = int32[pos >> 2]),
       (node$0.end = end = int32[(pos >> 2) + 1]),
       (node$0.range = [start, end]),
@@ -3442,10 +3489,15 @@ const deserializeWith = (
   deserializeStringLiteral = (pos) => {
     let node$0,
       start = int32[pos >> 2],
-      end = int32[(pos >> 2) + 1];
+      end = int32[(pos >> 2) + 1],
+      valueStrPos = int32[(pos >> 2) + 4],
+      valueStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("Literal")),
-      (node$0.value = deserializeJSStr(pos + 16)),
+      (node$0.value =
+        valueStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(valueStrPos - sourceStartPos, valueStrLen)
+          : deserializeJSStrSlow(pos + 16, valueStrPos, valueStrLen)),
       (node$0.raw =
         int32[(pos >> 2) + 8] === 0 && int32[(pos >> 2) + 9] === 0
           ? null
@@ -3505,10 +3557,17 @@ const deserializeWith = (
     parent = previousParent;
     return node;
   },
-  deserializeRegExp = (pos) => ({
-    pattern: deserializeStr(pos),
-    flags: deserializeRegExpFlags(pos + 24),
-  }),
+  deserializeRegExp = (pos) => {
+    let patternStrPos = int32[pos >> 2],
+      patternStrLen = int32[(pos >> 2) + 2];
+    return {
+      pattern:
+        patternStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(patternStrPos - sourceStartPos, patternStrLen)
+          : deserializeStrSlow(patternStrPos, patternStrLen),
+      flags: deserializeRegExpFlags(pos + 24),
+    };
+  },
   deserializeRegExpFlags = (pos) => {
     let flagBits = uint8[pos],
       flags = "";
@@ -3936,10 +3995,17 @@ const deserializeWith = (
     }
   },
   deserializeJSXIdentifier = (pos) => {
-    let node$0, start, end;
+    let node$0,
+      start,
+      end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("JSXIdentifier")),
-      (node$0.name = deserializeStr(pos + 16)),
+      (node$0.name =
+        nameStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+          : deserializeStrSlow(nameStrPos, nameStrLen)),
       (node$0.start = start = int32[pos >> 2]),
       (node$0.end = end = int32[(pos >> 2) + 1]),
       (node$0.range = [start, end]),
@@ -3985,10 +4051,15 @@ const deserializeWith = (
   deserializeJSXText = (pos) => {
     let node$0,
       start = int32[pos >> 2],
-      end = int32[(pos >> 2) + 1];
+      end = int32[(pos >> 2) + 1],
+      valueStrPos = int32[(pos >> 2) + 4],
+      valueStrLen = int32[(pos >> 2) + 6];
     return (
       (node$0 = new AstNode("JSXText")),
-      (node$0.value = deserializeStr(pos + 16)),
+      (node$0.value =
+        valueStrPos >= lastNonAsciiCharEndPos
+          ? sourceTextLatin.substr(valueStrPos - sourceStartPos, valueStrLen)
+          : deserializeStrSlow(valueStrPos, valueStrLen)),
       (node$0.raw =
         int32[(pos >> 2) + 8] === 0 && int32[(pos >> 2) + 9] === 0
           ? null
@@ -5068,11 +5139,16 @@ const deserializeWith = (
     let node$0,
       start,
       end,
+      nameStrPos = int32[(pos >> 2) + 4],
+      nameStrLen = int32[(pos >> 2) + 6],
       previousParent = parent,
       node = (parent =
         ((node$0 = new AstNode("Identifier")),
         (node$0.decorators = []),
-        (node$0.name = deserializeStr(pos + 16)),
+        (node$0.name =
+          nameStrPos >= lastNonAsciiCharEndPos
+            ? sourceTextLatin.substr(nameStrPos - sourceStartPos, nameStrLen)
+            : deserializeStrSlow(nameStrPos, nameStrLen)),
         (node$0.optional = false),
         (node$0.typeAnnotation = null),
         (node$0.start = start = int32[pos >> 2]),
@@ -5971,39 +6047,44 @@ const deserializeWith = (
       default:
         throw Error(`Unexpected discriminant ${uint8[pos]} for UpdateOperator`);
     }
-  },
-  deserializeStr = (pos) => {
+  };
+
+function deserializeStrSlow(pos, len) {
+  let end = pos + len,
+    isInSourceRegion = pos >= sourceStartPos;
+  if (isInSourceRegion && end <= firstNonAsciiPos)
+    return sourceTextLatin.substr(pos - sourceStartPos, len);
+  if (len === 0) return "";
+  // Use `utf8Slice` for strings longer than 64 bytes
+  if (len > 64) return utf8Slice.call(uint8, pos, end);
+  // If string is in source region, use slice of `sourceTextLatin` if all ASCII
+  if (isInSourceRegion) {
+    // Check if all bytes are ASCII, use `utf8Slice` if not
+    for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
+    // String is all ASCII, so slice from `sourceTextLatin`
+    return sourceTextLatin.substr(pos - sourceStartPos, len);
+  }
+  // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
+  // Copy bytes into temp array.
+  // If any byte is non-ASCII, use `utf8Slice`.
+  let arr = stringDecodeArrays[len];
+  for (let i = 0; i < len; i++) {
+    let b = uint8[pos + i];
+    if (b >= 128) return utf8Slice.call(uint8, pos, end);
+    arr[i] = b;
+  }
+  // Call `fromCharCode` with temp array
+  return fromCharCode.apply(null, arr);
+}
+
+const deserializeStr = (pos) => {
     let pos32 = pos >> 2,
       len = int32[pos32 + 2];
     pos = int32[pos32];
     // String which starts at or after end of last non-ASCII character in source text
     // is within source text, and all ASCII. So slice it from `sourceTextLatin`.
     if (pos >= lastNonAsciiCharEndPos) return sourceTextLatin.substr(pos - sourceStartPos, len);
-    let end = pos + len,
-      isInSourceRegion = pos >= sourceStartPos;
-    if (isInSourceRegion && end <= firstNonAsciiPos)
-      return sourceTextLatin.substr(pos - sourceStartPos, len);
-    if (len === 0) return "";
-    // Use `utf8Slice` for strings longer than 64 bytes
-    if (len > 64) return utf8Slice.call(uint8, pos, end);
-    // If string is in source region, use slice of `sourceTextLatin` if all ASCII
-    if (isInSourceRegion) {
-      // Check if all bytes are ASCII, use `utf8Slice` if not
-      for (let i = pos; i < end; i++) if (uint8[i] >= 128) return utf8Slice.call(uint8, pos, end);
-      // String is all ASCII, so slice from `sourceTextLatin`
-      return sourceTextLatin.substr(pos - sourceStartPos, len);
-    }
-    // String is not in source region - use `fromCharCode.apply` with a temp array of correct length.
-    // Copy bytes into temp array.
-    // If any byte is non-ASCII, use `utf8Slice`.
-    let arr = stringDecodeArrays[len];
-    for (let i = 0; i < len; i++) {
-      let b = uint8[pos + i];
-      if (b >= 128) return utf8Slice.call(uint8, pos, end);
-      arr[i] = b;
-    }
-    // Call `fromCharCode` with temp array
-    return fromCharCode.apply(null, arr);
+    return deserializeStrSlow(pos, len);
   },
   deserializeVecDirective = (pos) => {
     let pos32 = pos >> 2,
@@ -6086,33 +6167,45 @@ const deserializeWith = (
   deserializeOptionBoxTSTypeParameterInstantiation = (pos) =>
     int32[pos >> 2] === 0 && int32[(pos >> 2) + 1] === 0
       ? null
-      : deserializeTSTypeParameterInstantiation(int32[pos >> 2]),
-  deserializeJSStr = (pos) => {
-    if (uint8[pos + 12] === 0) return deserializeStr(pos);
-    let buffer = uint8,
-      pos32 = pos >> 2,
+      : deserializeTSTypeParameterInstantiation(int32[pos >> 2]);
+
+function deserializeJSStrSlow(pos, strPos, strLen) {
+  if (uint8[pos + 12] === 0) return deserializeStrSlow(strPos, strLen);
+  let buffer = uint8,
+    pos32 = pos >> 2,
+    len = int32[pos32 + 2];
+  pos = int32[pos32];
+  let end = pos + len,
+    out = "";
+  for (; pos < end;) {
+    let first = buffer[pos++],
+      codePoint;
+    codePoint =
+      first < 128
+        ? first
+        : first < 224
+          ? ((first & 31) << 6) | (buffer[pos++] & 63)
+          : first < 240
+            ? ((first & 15) << 12) | ((buffer[pos++] & 63) << 6) | (buffer[pos++] & 63)
+            : ((first & 7) << 18)
+              | ((buffer[pos++] & 63) << 12)
+              | ((buffer[pos++] & 63) << 6)
+              | (buffer[pos++] & 63);
+    // Unlike UTF-8 decoders, `fromCodePoint` preserves surrogate code points
+    out += String.fromCodePoint(codePoint);
+  }
+  return out;
+}
+
+const deserializeJSStr = (pos) => {
+    let pos32 = pos >> 2,
+      strPos = int32[pos32],
       len = int32[pos32 + 2];
-    pos = int32[pos32];
-    let end = pos + len,
-      out = "";
-    for (; pos < end;) {
-      let first = buffer[pos++],
-        codePoint;
-      codePoint =
-        first < 128
-          ? first
-          : first < 224
-            ? ((first & 31) << 6) | (buffer[pos++] & 63)
-            : first < 240
-              ? ((first & 15) << 12) | ((buffer[pos++] & 63) << 6) | (buffer[pos++] & 63)
-              : ((first & 7) << 18)
-                | ((buffer[pos++] & 63) << 12)
-                | ((buffer[pos++] & 63) << 6)
-                | (buffer[pos++] & 63);
-      // Unlike UTF-8 decoders, `fromCodePoint` preserves surrogate code points
-      out += String.fromCodePoint(codePoint);
-    }
-    return out;
+    // String which starts at or after end of last non-ASCII character in source text
+    // is within source text, and all ASCII. So slice it from `sourceTextLatin`.
+    if (strPos >= lastNonAsciiCharEndPos)
+      return sourceTextLatin.substr(strPos - sourceStartPos, len);
+    return deserializeJSStrSlow(pos, strPos, len);
   },
   deserializeOptionJSStr = (pos) => (uint8[pos + 12] === 2 ? null : deserializeJSStr(pos)),
   deserializeVecArgument = (pos) => {
